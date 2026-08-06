@@ -12,6 +12,8 @@ contract TokenMarketPlaceTest is Test {
 
     ERC20Mock public erc20Mock;
 
+     error TokenMarketPlace_ZeroNumberOfTokens(uint256 numberOfTokens);
+
     function setUp() public{
         address owner = makeAddr("owner");
         erc20Mock = new ERC20Mock();
@@ -37,14 +39,30 @@ contract TokenMarketPlaceTest is Test {
         vm.deal(buyer, 10 ether);
         tokenMarketPlace.buyTokensFromMarketPlace{value: totalPriceToPay}(tokensToBuy); //This Call was done by TokenMarketPlaceTest and the tokens were transfer to this address
 
+        console.log(erc20Mock.balanceOf(buyer));
+        
         uint256 tokenMarketPlaceEthBalanceAfter = address(tokenMarketPlace).balance;//2 eth
 
-        console.log(tokenMarketPlaceEthBalanceAfter);
+        // console.log(tokenMarketPlaceEthBalanceAfter);
 
         //ASSERT
         assertEq(tokenMarketPlaceEthBalanceAfter-tokenMarketPlaceEthBalanceBefore, totalPriceToPay);// (2-0 = 2) assertEq[2==2]??
         
 
+    }
+
+    function test_RevertsWhenNumberOfTokensToBuyFromMarketPlaceIsZero() public{
+
+        uint256 tokensToBuy = 0;
+   
+        address buyer = makeAddr("buyer");
+
+        
+        vm.prank(buyer);
+        vm.deal(buyer, 10 ether);
+
+        vm.expectRevert(abi.encodeWithSelector(TokenMarketPlace_ZeroNumberOfTokens.selector,1));
+        tokenMarketPlace.buyTokensFromMarketPlace{value: 1 ether}(tokensToBuy); 
     }
 
    
